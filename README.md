@@ -1,4 +1,4 @@
-<h1 align="center">Multimodal Perception and Three-Dimensional Force Decoupling Method for a Multidimensional Bionic Tactile Sensor</h1>
+<h1 align="center">Multimodal Sensing and Three-Dimensional Force Decoupling for a Bioinspired Tactile Sensor</h1>
 <div align=center>
 
  <p align="center">Dapeng Chen, Peng Gao, Xincheng Xia, Jia Liu, Aiguo Song</p>
