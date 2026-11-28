@@ -33,8 +33,27 @@ the predefined opening in the encapsulation layer to form a localized thermally 
 The sensor data acquisition system mainly consists of voltage-divider circuits, an ADS1256 analog-to-digital conversion module, a BMP280 temperature acquisition unit, an STM32F103 microcontroller, and a host computer.  The four piezoresistive force-sensing units are connected to independent voltage-divider circuits to convert force-induced resistance variations into voltage signals, which are subsequently acquired through the 24-bit highprecision ADS1256 analog-to-digital converter. The BMP280 outputs temperature data through a digital communication interface.
 The STM32F103 reads the four-channel voltage data acquired by the ADS1256 together with the BMP280 temperature data, integrates the multichannel information into data frames, and transmits them to the host computer through a serial interface. The maximum update rate of a complete data frame is approximately 125 Hz, corresponding to an update period of approximately 8 ms. The host computer performs data reception, real-time visualization, and storage, and runs the three-dimensional force decoupling model to output the three contact force components Fx, Fy, and Fz. The FTTransformer-CFRF model requires approximately 2.01 ms for single-sample inference (Table S2), allowing the prediction of the current frame to be completed before the arrival of the subsequent frame and thereby supporting tactile monitoring and robotic interaction tasks with control periods of approximately 10 ms or longer.
 To further suppress occasional spikes and high-frequency random noise, a five-point median filter followed by an exponentially weighted moving average (EWMA) filter was applied to the raw signals on the host computer, with the EWMA smoothing coefficient set to 0.45. The median filter was primarily used to remove transient outliers, whereas the EWMA filter suppressed highfrequency fluctuations during continuous sampling while preserving the stepresponse characteristics associated with loading and unloading.
+## Qwen-based interpretation of tactile attributes
+
+The force-decoupling model estimates the three contact force components at each sampling instant. A local Qwen3-0.6B language model uses observations from a complete press or slide to describe the interaction. Pressing provides evidence about hardness and contact temperature. Sliding provides evidence about surface friction.
+
+**Hardness and temperature during pressing.** The hardness model uses seven mechanical signals: four piezoresistive responses and the three force components (Fx, Fy, Fz). A temporal encoder processes each channel at two time scales. Eight learned queries summarize the temporal responses, and cross-channel attention and gated pooling combine information across the seven channels. A projector fuses these representations with mechanical summary statistics and maps them into eight continuous embeddings in Qwen's input space. Given these embeddings and a task instruction, Qwen scores five class tokens corresponding to very soft, soft, medium, hard, and very hard. To describe the press, it receives the predicted hardness class and, when available, the mean contact temperature measured by the sensor. Temperature enters only at this description step.
+
+**Friction during sliding.** During valid sliding contact, the system compares the magnitude of the tangential force with the normal load. A threshold rule assigns a low, medium, or high friction level from the force ratio. Qwen expresses that level in ordinary language, describing how much resistance the sensor encountered as it moved across the surface under the observed contact conditions.
+
 ## Code
 Specifically, “ADS1256” refers to the 24-bit ADC acquisition module code, “BMP280” refers to the temperature acquisition module code, “FT-CFRF” refers to the 3D force decoupling model code, and “Bi-LSTM hardness” refers to the hardness block classification model code.
+
+### LLM core source files
+
+The accompanying source package contains the core implementation of the press-based Qwen model. The first three files below trace the path from a press signal to a hardness prediction and an English description. The fourth connects these components for training, evaluation, and single-press inference.
+
+| Source file | Role |
+| --- | --- |
+| `tactile_channel_encoder.py` | `ChannelTemporalEncoder` processes the seven mechanical channels across time and summarizes each press as eight tactile vectors. |
+| `tactile_projector.py` | `TactileAdapter` combines each tactile vector with mechanical summary statistics and projects it into Qwen's embedding space. |
+| `qwen_backbone.py` | `TextCodec` prepares the instruction and `TactileQwen` inserts the continuous tactile embeddings. This module scores the five hardness class tokens and generates a description using the predicted class and available contact temperature. |
+| `train_finetune.py` | The entry point assembles the model, manages its checkpoints, and exposes evaluation and prediction for a single press. |
 
 ## Figure
 The figure section includes photos of our sensor models and prototypes, evaluation metrics for the three-force decoupling model, and prediction results for some of the test datasets.
