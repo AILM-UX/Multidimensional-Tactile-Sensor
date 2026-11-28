@@ -1,7 +1,7 @@
 <h1 align="center">Multimodal Perception and Three-Dimensional Force Decoupling Method for a Multidimensional Bionic Tactile Sensor</h1>
 <div align=center>
 
- <p align="center">Dapeng Chen, Peng Gao, Zhenjie Ma, Zhou Zhuang, Zhangjia Deng, Hui Zhang, Yun Ling, Xuhui Hu, Hong Zeng, Lina Wei, Jia Liu, Qiang Zhao, Aiguo Song</p>
+ <p align="center">Dapeng Chen, Peng Gao, Xincheng Xia, Jia Liu, Aiguo Song</p>
   <p align="center">Nanjing University of Information Science & Technology</p>
   ---
 </div>
